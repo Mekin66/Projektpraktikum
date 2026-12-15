@@ -18,6 +18,7 @@
 #include <queue>
 #include "events.hpp"
 #include "status_led.hpp"
+#include "lcd.hpp"
 /* USER CODE END Includes */
 
 /* USER CODE BEGIN PV */
@@ -31,6 +32,8 @@ uint8_t  led_test_schritt   = 0; /* AP4: 0 bereit, 1 Betrieb, 2 Cleanup, 3 Ergeb
   printf("%s, float-Test: %.2f\r\n", text.c_str(), 3.14f);
 
   led_init();   /* AP4: TIM4-Interrupt für das Blinken starten */
+  lcd_init();   /* AP5: LCD über I2C1 initialisieren */
+  anzeige_senden("Hallo! RC-Tester", "Taster druecken");   /* AP5: Testausgabe */
   /* USER CODE END 2 */
 
   /* USER CODE BEGIN WHILE */
