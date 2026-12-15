@@ -29,6 +29,8 @@
 
 #define AUSREISSER_GRENZE  0.10f       /* max. 10 % Abweichung vom Median */
 #define GLAETTUNG          4           /* Mittelwert über 2 * 4 + 1 Werte  */
+#define MIN_HUB            (ADC_MAX / 2)   /* AP15: Sprung muss > 50 % sein */
+#define MIN_GUELTIG        3           /* AP15: so viele Durchläufe müssen passen */
 
 /* T eines Durchlaufs in Sekunden, < 0 wenn nicht auswertbar */
 float zeitkonstante_berechnen(const Messwert *puffer, uint16_t anzahl, uint16_t startwert);

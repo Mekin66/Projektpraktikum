@@ -60,6 +60,10 @@ void zustand_zeit_pruefen()
 
   switch (zustand)
   {
+    case Zustand::BETRIEB:
+      messung_zeit_pruefen();   /* AP15: Timeouts der Messung */
+      break;
+
     case Zustand::CLEANUP:
       if (dauer >= cleanup_dauer_ms)
       {

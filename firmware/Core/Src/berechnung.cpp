@@ -53,9 +53,9 @@ float zeitkonstante_berechnen(const Messwert *puffer, uint16_t anzahl, uint16_t 
   float u_0   = (float)startwert;
   float u_end = (float)summe / (float)n_ende;
   float hub   = u_end - u_0;
-  if (hub <= 0.0f)
+  if (hub < (float)MIN_HUB)
   {
-    return -1.0f;
+    return -1.0f;   /* AP15: Spannungshub zu klein -> Durchlauf ungültig */
   }
 
   /* erste Überschreitung der 95-%-Schwelle suchen und linear interpolieren */
@@ -167,9 +167,9 @@ void FinalCalculationEvent::handleEvent()
 
   uint8_t gueltig = 0;
   float t = mittelwert_ohne_ausreisser(zeitkonstanten_s, anzahl_werte, &gueltig);
-  if (gueltig == 0)
+  if (gueltig < MIN_GUELTIG)
   {
-    zustand_fehler("Keine gueltige", "Messung");
+    zustand_fehler("Messung unruhig", "Kontakt pruefen");   /* AP15 */
     return;
   }
   t_ergebnis_s = t;

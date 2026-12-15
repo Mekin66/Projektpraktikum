@@ -39,6 +39,10 @@ static bool    messung_laeuft = false;
 static uint8_t messbereich    = 0;
 static uint8_t durchlauf      = 0;
 
+static uint32_t          durchlauf_start_ms = 0;       /* AP15: für Timeouts */
+static volatile bool     adc_fehler         = false;   /* AP15: Überlauf o. Ä. */
+static volatile uint32_t proben_zaehler     = 0;       /* AP15: Werte seit Durchlaufstart */
+
 volatile uint16_t adc_wert = 0;
 
 static void rc_ausgang(bool ein)
@@ -60,6 +64,7 @@ void messung_starten()
   messung_laeuft = true;
   messbereich    = 0;   /* mit dem schnellsten Bereich beginnen */
   durchlauf      = 0;
+  adc_fehler     = false;
   HAL_ADC_Start_IT(&hadc1);
   event_einreihen(&start_measure_event);
 }
@@ -78,6 +83,7 @@ void messung_abbrechen()
 void messung_abtastwert(uint16_t wert)
 {
   adc_wert = wert;
+  proben_zaehler++;
 
   switch (phase)
   {
@@ -149,8 +155,10 @@ void StartMeasureEvent::handleEvent()
   __HAL_TIM_SET_COUNTER(&htim2, 0);
 
   rc_ausgang(false);
-  entlade_zaehler = 0;
-  phase           = Phase::ENTLADEN;
+  entlade_zaehler    = 0;
+  proben_zaehler     = 0;
+  durchlauf_start_ms = HAL_GetTick();
+  phase              = Phase::ENTLADEN;
   HAL_TIM_Base_Start(&htim2);   /* ab jetzt tastet der ADC mit 1 / periode ab */
 
   anzeige_betrieb((uint8_t)(durchlauf + 1), MESS_DURCHLAEUFE);
@@ -187,10 +195,34 @@ bool messung_bereich_pruefen()
   {
     if (messbereich == 0 && index_63 < MIN_PROBEN_BIS_T)
     {
-      zustand_fehler("T zu klein", "kein C? < 1 ms");
+      zustand_fehler("T zu klein", "C fehlt/R kurz?");
       return false;
     }
     return true;   /* 10 T passen in den Puffer -> auswertbar */
+  }
+
+  /* AP15: 63 % nicht erreicht, Signal aber schon eingeschwungen? */
+  uint16_t maximum = 0;
+  for (uint16_t i = 0; i < anzahl; i++)
+  {
+    if (puffer[i].wert > maximum)
+    {
+      maximum = puffer[i].wert;
+    }
+  }
+  bool eingeschwungen = (anzahl > 0) &&
+                        ((int32_t)puffer[anzahl - 1].wert - (int32_t)puffer[anzahl / 2].wert < RUHE_GRENZE);
+  if (eingeschwungen)
+  {
+    if (maximum < KEIN_SIGNAL_GRENZE)
+    {
+      zustand_fehler("Kein Signal", "R offen/C kurz?");
+    }
+    else
+    {
+      zustand_fehler("Hub zu klein", "Kontakt pruefen");
+    }
+    return false;
   }
 
   /* T zu groß für diesen Bereich -> langsamer abtasten und wiederholen */
@@ -203,23 +235,42 @@ bool messung_bereich_pruefen()
   }
 
   /* auch im langsamsten Bereich zu langsam */
-  uint16_t maximum = 0;
-  for (uint16_t i = 0; i < anzahl; i++)
-  {
-    if (puffer[i].wert > maximum)
-    {
-      maximum = puffer[i].wert;
-    }
-  }
-  if (maximum < ADC_MAX / 10)
-  {
-    zustand_fehler("Kein Signal", "Kurzschluss?");
-  }
-  else
-  {
-    zustand_fehler("T zu gross", "> 2 s");
-  }
+  zustand_fehler("T zu gross", "> 2 s");
   return false;
+}
+
+/* ---------------- AP15: Timeouts und ADC-Fehler ---------------- */
+
+void messung_adc_fehler()
+{
+  adc_fehler = true;   /* nur merken, Meldung im Hauptprogramm */
+}
+
+void messung_zeit_pruefen()
+{
+  if (!messung_laeuft)
+  {
+    return;
+  }
+  if (adc_fehler)
+  {
+    zustand_fehler("ADC-Fehler", "Bitte neu messen");
+    return;
+  }
+
+  uint32_t dauer = HAL_GetTick() - durchlauf_start_ms;
+  if (proben_zaehler == 0 && dauer > 1000)
+  {
+    zustand_fehler("Timeout", "keine Messwerte");   /* ADC/TIM2 liefert nichts */
+  }
+  else if (phase == Phase::ENTLADEN && dauer > ENTLADE_TIMEOUT_MS)
+  {
+    zustand_fehler("Kein Bauteil?", "Entladen fehlt");
+  }
+  else if (dauer > ENTLADE_TIMEOUT_MS + MESS_PUFFER_GROESSE * periode / 1000 + 1000)
+  {
+    zustand_fehler("Timeout", "keine Messwerte");
+  }
 }
 
 void messung_naechster_durchlauf()

@@ -76,6 +76,15 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
   }
 }
 
+/* ADC-Fehler (z. B. Überlauf): nur melden, Auswertung im Hauptprogramm */
+void HAL_ADC_ErrorCallback(ADC_HandleTypeDef *hadc)
+{
+  if (hadc->Instance == ADC1)
+  {
+    messung_adc_fehler();
+  }
+}
+
 /* printf -> USART3 (ST-LINK VCP), wird von _write() in syscalls.c aufgerufen */
 extern "C" int __io_putchar(int ch)
 {
@@ -83,3 +92,12 @@ extern "C" int __io_putchar(int ch)
   return ch;
 }
 /* USER CODE END 4 */
+
+  /* USER CODE BEGIN Error_Handler_Debug */
+  /* AP15: schwerer Fehler (z. B. Init) -> rote LED dauerhaft, Programm steht */
+  __disable_irq();
+  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_SET);
+  while (1)
+  {
+  }
+  /* USER CODE END Error_Handler_Debug */

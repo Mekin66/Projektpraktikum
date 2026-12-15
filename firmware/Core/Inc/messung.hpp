@@ -21,6 +21,14 @@
  * Abtastung: TIM2 (TRGO = Update) startet ADC1 mit fester Rate.
  * Messbereiche (automatisch, beginnend beim schnellsten):
  *   100 us -> T = 1 ms ... 20 ms, 1 ms -> T bis 200 ms, 10 ms -> T bis 2 s
+ *
+ * Fehlerfälle (AP15), jeweils Meldung auf dem LCD und über Cleanup nach Idle:
+ *   T zu klein        63 % nach < 10 Werten bei 100 us -> C fehlt / R kurz
+ *   T zu groß         auch bei 10 ms Abtastperiode nicht eingeschwungen
+ *   kein Signal       U_C bleibt eingeschwungen unter 2 % -> R offen / C kurz
+ *   Hub zu klein      U_C schwingt unter 63 % ein -> Kontakt / Verdrahtung
+ *   kein Bauteil      U_C fällt nicht unter 1 % (z. B. offener ADC-Eingang)
+ *   Timeout / ADC     keine Abtastwerte mehr oder ADC-Überlauf
  */
 
 #ifndef MESSUNG_HPP
@@ -39,6 +47,9 @@
 #define SCHWELLE_63          ((ADC_MAX * 632) / 1000)   /* 63,2 % -> Zeit ~ T       */
 #define WARTE_FAKTOR         10                         /* bis 10 T aufnehmen       */
 #define MIN_PROBEN_BIS_T     10                         /* T >= 10 Abtastwerte lang */
+#define KEIN_SIGNAL_GRENZE   (ADC_MAX / 50)             /* AP15: < 2 % = kein Signal */
+#define RUHE_GRENZE          (ADC_MAX / 100)            /* AP15: Anstieg < 1 % = eingeschwungen */
+#define ENTLADE_TIMEOUT_MS   15000                      /* AP15: 2 s * 4,6 + Reserve */
 
 struct Messwert
 {
@@ -50,6 +61,8 @@ void messung_init();
 void messung_starten();                  /* beim Eintritt in Betrieb          */
 void messung_abbrechen();                /* Cleanup: Ausgang aus, ADC stoppen */
 void messung_abtastwert(uint16_t wert);  /* aus HAL_ADC_ConvCpltCallback      */
+void messung_adc_fehler();               /* aus HAL_ADC_ErrorCallback (AP15)  */
+void messung_zeit_pruefen();             /* Timeouts, zyklisch im Betrieb     */
 
 bool messung_bereich_pruefen();          /* false -> Durchlauf wird wiederholt oder Fehler */
 void messung_naechster_durchlauf();      /* nächster Durchlauf oder FinalCalculationEvent  */
