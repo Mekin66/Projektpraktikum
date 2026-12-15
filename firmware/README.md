@@ -35,6 +35,7 @@ C++-Firmware des RC-Bauteiltesters. Eigene Module liegen in `Core/Inc` und `Core
 | `taster.hpp/.cpp` | Taster per EXTI: `StartEvent` bzw. `CancelEvent` je nach Zustand, Entprellung über Zeitfenster | AP3/AP10 |
 | `takt.hpp` | Timertakt zur Laufzeit, Timer unabhängig vom Systemtakt | AP4 |
 | `messung.hpp/.cpp` | Sprung ausgeben, Abtastung TIM2 + ADC, Messreihe mit Zeitstempel, automatische Messbereiche, `PWMEvent`, `StartMeasureEvent` | AP13 |
+| `berechnung.hpp/.cpp` | T nach 3T-Kriterium (95 %), Ausreißer über Median, Mittelwert, Vergleich mit R·C; `CalculationEvent`, `FinalCalculationEvent` | AP14 |
 
 ## Schaltung (AP11)
 
@@ -46,7 +47,7 @@ RC_OUT (PF15, D2) ---[ R ]---+--- ADC1_IN3 (PA3, A0)
                             GND
 ```
 
-Messbereich: T ≈ 1 ms … 2 s (automatische Wahl der Abtastperiode 100 µs / 1 ms / 10 ms). Mit `MESSREIHE_AUSGEBEN 1` in `messung.hpp` wird jede Messreihe als CSV über UART ausgegeben.
+Messbereich: T ≈ 1 ms … 2 s (automatische Wahl der Abtastperiode 100 µs / 1 ms / 10 ms). Vor der Messung `R_OHM` und `C_FARAD` in `berechnung.hpp` auf die eingesetzten Bauteile setzen (Theoriewert für die Abweichung). Mit `MESSREIHE_AUSGEBEN 1` in `messung.hpp` wird jede Messreihe als CSV über UART ausgegeben.
 
 ## Event-Schnittstelle
 
