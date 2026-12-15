@@ -5,6 +5,7 @@
 #include "anzeige.hpp"
 #include "lcd.hpp"
 #include "berechnung.hpp"
+#include "messung.hpp"
 #include <cstdio>
 
 void anzeige_start()
@@ -14,7 +15,11 @@ void anzeige_start()
 
 void anzeige_idle()
 {
+#if DEMO_OHNE_BAUTEILE
+  anzeige_senden("Bereit (DEMO)", "Taster = Start");   /* Demo immer sichtbar */
+#else
   anzeige_senden("Bereit: RC an", "A0+D2, Taster");
+#endif
 }
 
 void anzeige_betrieb(uint8_t durchlauf, uint8_t anzahl)

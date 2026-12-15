@@ -7,7 +7,9 @@
 #include "zustandsautomat.hpp"
 #include "takt.hpp"
 #include "anzeige.hpp"
+#include "berechnung.hpp"
 #include "main.h"
+#include <cmath>
 #include <cstdio>
 
 extern ADC_HandleTypeDef hadc1;
@@ -45,9 +47,40 @@ static volatile uint32_t proben_zaehler     = 0;       /* AP15: Werte seit Durch
 
 volatile uint16_t adc_wert = 0;
 
+#if DEMO_OHNE_BAUTEILE
+/* ---------------- Demo-Modus: RC-Glied als Rechenmodell ---------------- */
+static volatile bool demo_ausgang = false;   /* Zustand von RC_OUT          */
+static float    demo_u            = 0.6f;    /* U_C / 3,3 V, C teilgeladen  */
+static float    demo_faktor       = 1.0f;    /* e^(-Periode / T) je Wert    */
+static uint32_t demo_zufall       = 12345;   /* für etwas ADC-Rauschen      */
+
+/* U_C nach einer Abtastperiode: u = ziel + (u - ziel) * e^(-Periode / T) */
+static uint16_t demo_wert()
+{
+  float ziel = demo_ausgang ? 1.0f : 0.0f;
+  demo_u = ziel + (demo_u - ziel) * demo_faktor;
+
+  demo_zufall = demo_zufall * 1103515245u + 12345u;            /* einfacher Zufall */
+  int32_t rauschen = (int32_t)((demo_zufall >> 16) % 7) - 3;   /* -3 .. +3 LSB      */
+  int32_t wert = (int32_t)(demo_u * ADC_MAX + 0.5f) + rauschen;
+  if (wert < 0)
+  {
+    wert = 0;
+  }
+  if (wert > ADC_MAX)
+  {
+    wert = ADC_MAX;
+  }
+  return (uint16_t)wert;
+}
+#endif
+
 static void rc_ausgang(bool ein)
 {
   HAL_GPIO_WritePin(RC_OUT_GPIO_Port, RC_OUT_Pin, ein ? GPIO_PIN_SET : GPIO_PIN_RESET);
+#if DEMO_OHNE_BAUTEILE
+  demo_ausgang = ein;
+#endif
 }
 
 void messung_init()
@@ -82,6 +115,9 @@ void messung_abbrechen()
 
 void messung_abtastwert(uint16_t wert)
 {
+#if DEMO_OHNE_BAUTEILE
+  wert = demo_wert();   /* ADC-Wert durch das Rechenmodell ersetzen */
+#endif
   adc_wert = wert;
   proben_zaehler++;
 
@@ -152,6 +188,9 @@ void StartMeasureEvent::handleEvent()
   HAL_TIM_Base_Stop(&htim2);
   periode = periode_us[messbereich];
   __HAL_TIM_SET_AUTORELOAD(&htim2, periode - 1);
+#if DEMO_OHNE_BAUTEILE
+  demo_faktor = expf(-(float)periode * 1.0e-6f / (T_THEORIE_S * DEMO_TOLERANZ));
+#endif
   __HAL_TIM_SET_COUNTER(&htim2, 0);
 
   rc_ausgang(false);

@@ -41,6 +41,13 @@
 #define MESSBEREICHE         3
 #define MESSREIHE_AUSGEBEN   0      /* 1 -> jede Messreihe als CSV über UART */
 
+/* Demo-Modus: Vorführung ohne Bauteile. Die Firmware rechnet das RC-Glied
+   selbst nach und ersetzt damit die ADC-Werte. Alles andere (Timer, ADC-
+   Interrupt, Events, Berechnung, Anzeige) läuft wie mit echter Schaltung.
+   Für Messungen mit echtem RC-Glied unbedingt auf 0 setzen! */
+#define DEMO_OHNE_BAUTEILE   0
+#define DEMO_TOLERANZ        1.03f  /* Demo-C liegt 3 % über dem Nennwert */
+
 #define ADC_MAX              4095
 #define ENTLADE_SCHWELLE     (ADC_MAX / 100)            /* < 1 % -> entladen        */
 #define ENTLADE_PROBEN       5                          /* so oft hintereinander    */

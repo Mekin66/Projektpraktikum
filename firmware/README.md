@@ -39,6 +39,10 @@ C++-Firmware des RC-Bauteiltesters. Eigene Module liegen in `Core/Inc` und `Core
 | Fehlerbehandlung | Timeouts, kein Bauteil, Kurzschluss, Messbereich, ADC-Fehler (in `messung`, `berechnung`) | AP15 |
 | `anzeige.hpp/.cpp` | alle LCD-Texte der Nutzerführung (Start, Bereit, Lauf x/5, Abbruch, Ergebnis, Fehler) | AP12 |
 
+## Demo-Modus ohne Bauteile
+
+`DEMO_OHNE_BAUTEILE 1` in `messung.hpp` setzen: Die Firmware rechnet das RC-Glied (T = R_OHM · C_FARAD · 1,03) selbst nach und ersetzt damit die ADC-Werte. Timer, ADC-Interrupt, Events, Berechnung, Fehlerprüfung und Anzeige laufen unverändert; das LCD zeigt „Bereit (DEMO)“. Erwartetes Ergebnis mit 10 kΩ · 10 µF: T ≈ 103 ms, Abweichung ≈ +3 %. Für echte Messungen wieder auf `0` setzen.
+
 ## Schaltung (AP11)
 
 ```
