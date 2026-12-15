@@ -21,6 +21,7 @@
 #include "lcd.hpp"
 #include "zustandsautomat.hpp"
 #include "taster.hpp"
+#include "messung.hpp"
 /* USER CODE END Includes */
 
   /* USER CODE BEGIN 2 */
@@ -28,6 +29,7 @@
 
   led_init();       /* TIM4-Interrupt für das Blinken starten */
   lcd_init();       /* LCD über I2C1 initialisieren           */
+  messung_init();   /* RC-Ausgang aus, TIM2 auf 1 MHz         */
   anzeige_senden("Hallo! RC-Tester", "");
   zustand_init();   /* Start im Zustand Idle                  */
   /* USER CODE END 2 */
@@ -59,6 +61,15 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
   if (GPIO_Pin == USER_Btn_Pin)
   {
     taster_interrupt();
+  }
+}
+
+/* ADC-Interrupt: ein Abtastwert ist fertig (ausgelöst von TIM2) */
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
+{
+  if (hadc->Instance == ADC1)
+  {
+    messung_abtastwert((uint16_t)HAL_ADC_GetValue(hadc));
   }
 }
 

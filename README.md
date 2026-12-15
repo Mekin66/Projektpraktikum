@@ -11,7 +11,7 @@ Projektpraktikum Computer Engineering, RWTH Aachen, WS 2026/27 – Gruppe IC (Le
 
 ## Funktionsumfang
 
-- Messung der Zeitkonstante τ eines RC-Glieds über die Sprungantwort (DAC/PWM-Ausgang, ADC-Messreihe)
+- Messung der Zeitkonstante τ eines RC-Glieds über die Sprungantwort (GPIO-Sprung, ADC-Messreihe im TIM2-Takt, automatischer Messbereich)
 - Mehrere Messdurchläufe, Ausreißerbereinigung, Mittelwert und Vergleich mit dem Theoriewert
 - Nutzerführung über LCD 16×2 (I²C, PCF8574) und blauen Taster mit Software-Entprellung
 - Statusanzeige über die Onboard-LEDs, Abbruch jederzeit möglich

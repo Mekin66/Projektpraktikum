@@ -123,7 +123,7 @@ public:
   void handleEvent() override;
 };
 
-class PWMEvent : public Event            /* Sprung am RC-Glied ein/aus */
+class PWMEvent : public Event            /* Sprung am RC-Glied freigeben / Ausgang aus */
 {
 public:
   explicit PWMEvent(bool ein) : ein(ein) {}
@@ -158,7 +158,6 @@ extern DisplayEvent          display_event;
 extern StartEvent            start_event;
 extern CancelEvent           cancel_event;
 extern PWMEvent              pwm_ein_event;
-extern PWMEvent              pwm_aus_event;
 extern StartMeasureEvent     start_measure_event;
 extern CalculationEvent      calculation_event;
 extern FinalCalculationEvent final_calculation_event;

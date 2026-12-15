@@ -3,6 +3,8 @@
  */
 
 #include "events.hpp"
+#include "messung.hpp"
+#include "zustandsautomat.hpp"
 #include "main.h"
 #include <cstdio>
 
@@ -62,10 +64,28 @@ void TestEventGreenBlink::handleEvent()
 
 /* ---------------- Gerüst: wird in den jeweiligen APs implementiert ---------------- */
 
-void PWMEvent::handleEvent()              { printf("PWMEvent %d\r\n", ein); }                       /* AP13 */
-void StartMeasureEvent::handleEvent()     { printf("StartMeasureEvent\r\n"); }                      /* AP13 */
-void CalculationEvent::handleEvent()      { printf("CalculationEvent\r\n"); }                       /* AP14 */
-void FinalCalculationEvent::handleEvent() { printf("FinalCalculationEvent\r\n"); }                  /* AP14 */
+void CalculationEvent::handleEvent()   /* AP14: hier folgt die Berechnung von T */
+{
+  if (zustand_aktuell() != Zustand::BETRIEB || !messung_bereich_pruefen())
+  {
+    return;
+  }
+  printf("Durchlauf %u: %u Werte aufgenommen\r\n",
+         (unsigned)(messung_durchlauf() + 1), (unsigned)messung_anzahl());
+  if (MESSREIHE_AUSGEBEN)
+  {
+    messung_reihe_ausgeben();
+  }
+  messung_naechster_durchlauf();
+}
+
+void FinalCalculationEvent::handleEvent()   /* AP14 */
+{
+  if (zustand_aktuell() == Zustand::BETRIEB)
+  {
+    zustand_ergebnis("Messung fertig", "");
+  }
+}
 
 /* ---------------- feste Event-Objekte ---------------- */
 
@@ -76,7 +96,6 @@ DisplayEvent          display_event;
 StartEvent            start_event;
 CancelEvent           cancel_event;
 PWMEvent              pwm_ein_event(true);
-PWMEvent              pwm_aus_event(false);
 StartMeasureEvent     start_measure_event;
 CalculationEvent      calculation_event;
 FinalCalculationEvent final_calculation_event;

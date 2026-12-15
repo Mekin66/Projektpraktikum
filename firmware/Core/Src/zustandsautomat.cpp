@@ -6,11 +6,13 @@
 #include "events.hpp"
 #include "status_led.hpp"
 #include "lcd.hpp"
+#include "messung.hpp"
 #include "main.h"
 #include <cstdio>
 
 static volatile Zustand zustand = Zustand::IDLE;
-static uint32_t eintritt_ms = 0;   /* Zeitpunkt des letzten Zustandswechsels */
+static uint32_t eintritt_ms      = 0;   /* Zeitpunkt des letzten Zustandswechsels */
+static uint32_t cleanup_dauer_ms = CLEANUP_DAUER_MS;
 
 /* Zustand wechseln und Eintrittsaktionen ausführen */
 static void zustand_wechseln(Zustand neu)
@@ -28,16 +30,16 @@ static void zustand_wechseln(Zustand neu)
     case Zustand::BETRIEB:
       led_betrieb();
       anzeige_senden("Messung laeuft", "Taster: Abbruch");
+      messung_starten();
       break;
 
     case Zustand::CLEANUP:
+      messung_abbrechen();   /* Ausgang aus, Abtastung stoppen */
       led_cleanup();
-      anzeige_senden("Abbruch", "Bitte warten");
       break;
 
     case Zustand::ERGEBNIS:
       led_ergebnis();
-      anzeige_senden("Fertig", "Ergebnis folgt");   /* Sprint 1: Platzhalter */
       break;
   }
   printf("Zustand -> %d\r\n", (int)neu);
@@ -59,15 +61,8 @@ void zustand_zeit_pruefen()
 
   switch (zustand)
   {
-    case Zustand::BETRIEB:
-      if (dauer >= BETRIEB_DAUER_MS)   /* Warteprozess fester Dauer beendet */
-      {
-        zustand_wechseln(Zustand::ERGEBNIS);
-      }
-      break;
-
     case Zustand::CLEANUP:
-      if (dauer >= CLEANUP_DAUER_MS)
+      if (dauer >= cleanup_dauer_ms)
       {
         zustand_wechseln(Zustand::IDLE);
       }
@@ -82,6 +77,26 @@ void zustand_zeit_pruefen()
 
     default:
       break;
+  }
+}
+
+void zustand_ergebnis(const char *zeile1, const char *zeile2)
+{
+  if (zustand == Zustand::BETRIEB)
+  {
+    zustand_wechseln(Zustand::ERGEBNIS);
+    anzeige_senden(zeile1, zeile2);
+  }
+}
+
+void zustand_fehler(const char *zeile1, const char *zeile2)
+{
+  if (zustand == Zustand::BETRIEB)
+  {
+    printf("Fehler: %s %s\r\n", zeile1, zeile2);
+    cleanup_dauer_ms = FEHLER_DAUER_MS;
+    zustand_wechseln(Zustand::CLEANUP);
+    anzeige_senden(zeile1, zeile2);
   }
 }
 
@@ -106,6 +121,8 @@ void CancelEvent::handleEvent()
   printf("CancelEvent\r\n");
   if (zustand == Zustand::BETRIEB)
   {
+    cleanup_dauer_ms = CLEANUP_DAUER_MS;
     zustand_wechseln(Zustand::CLEANUP);
+    anzeige_senden("Abbruch", "Bitte warten");
   }
 }

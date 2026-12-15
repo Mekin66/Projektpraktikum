@@ -19,6 +19,9 @@ C++-Firmware des RC-Bauteiltesters. Eigene Module liegen in `Core/Inc` und `Core
 | TIM4 | – | Clock Source Internal, NVIC: TIM4 global interrupt an (Prescaler/Period setzt `led_init()`) | AP4 |
 | USER_Btn (B1) | PC13 | GPIO_EXTI13, **Rising/Falling edge** (ab AP10, vorher Rising), NVIC: EXTI line[15:10] interrupts an | AP3/AP10 |
 | I2C1 (LCD) | PB8 SCL / PB9 SDA | Standard Mode 100 kHz, Pins in CubeMX auf PB8/PB9 umstellen | AP5 |
+| RC_OUT (Sprung) | PF15 (D2) | GPIO_Output, Label `RC_OUT`, Output level Low | AP11/AP13 |
+| ADC1 (U_C) | PA3 (A0) = IN3 | 12 Bit, External Trigger: Timer 2 Trigger Out event, Rising edge, Sampling Time 480 Cycles, Prescaler PCLK2/4, NVIC: ADC1 global interrupt an | AP11/AP13 |
+| TIM2 (Abtasttakt) | – | Clock Source Internal, Trigger Event Selection: **Update Event** (Prescaler/Period setzt der Code) | AP13 |
 
 ## Module
 
@@ -30,6 +33,20 @@ C++-Firmware des RC-Bauteiltesters. Eigene Module liegen in `Core/Inc` und `Core
 | `lcd.hpp/.cpp` | LCD 16×2 über PCF8574 (I²C), `DisplayEvent`, `anzeige_senden()` | AP5 |
 | `zustandsautomat.hpp/.cpp` | Idle, Betrieb, Cleanup, Ergebnis; `StartEvent`, `CancelEvent` | AP6 |
 | `taster.hpp/.cpp` | Taster per EXTI: `StartEvent` bzw. `CancelEvent` je nach Zustand, Entprellung über Zeitfenster | AP3/AP10 |
+| `takt.hpp` | Timertakt zur Laufzeit, Timer unabhängig vom Systemtakt | AP4 |
+| `messung.hpp/.cpp` | Sprung ausgeben, Abtastung TIM2 + ADC, Messreihe mit Zeitstempel, automatische Messbereiche, `PWMEvent`, `StartMeasureEvent` | AP13 |
+
+## Schaltung (AP11)
+
+```
+RC_OUT (PF15, D2) ---[ R ]---+--- ADC1_IN3 (PA3, A0)
+                             |
+                            [C]
+                             |
+                            GND
+```
+
+Messbereich: T ≈ 1 ms … 2 s (automatische Wahl der Abtastperiode 100 µs / 1 ms / 10 ms). Mit `MESSREIHE_AUSGEBEN 1` in `messung.hpp` wird jede Messreihe als CSV über UART ausgegeben.
 
 ## Event-Schnittstelle
 
