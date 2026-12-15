@@ -21,3 +21,11 @@ C++-Firmware des RC-Bauteiltesters. Eigene Module liegen in `Core/Inc` und `Core
 | Datei | Aufgabe | AP |
 |---|---|---|
 | `main_usercode.cpp` | USER-CODE-Abschnitte für `main.cpp` | AP1 |
+| `events.hpp/.cpp` | Basisklasse `Event`, Event-Queue, Test-Events, Event-Gerüst | AP2 |
+
+## Event-Schnittstelle
+
+- Neues Event: Klasse von `Event` ableiten, `handleEvent()` implementieren, ein festes Objekt anlegen.
+- Einreihen mit `event_einreihen(&objekt)` – erlaubt aus Modulen **und** Interrupts.
+- Die Hauptschleife ruft `events_abarbeiten()` auf; `handleEvent()` läuft immer im Hauptprogramm, nie im Interrupt.
+- Kein `new`/`delete`: Interrupts dürfen keinen Speicher anfordern, daher feste Objekte und eine Queue mit Ringpuffer fester Größe.

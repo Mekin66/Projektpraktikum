@@ -16,13 +16,39 @@
 #include <cstdio>
 #include <string>
 #include <queue>
+#include "events.hpp"
 /* USER CODE END Includes */
+
+/* USER CODE BEGIN PV */
+uint32_t letzter_blink_ms = 0;   /* AP2: Zeitpunkt des letzten Blink-Events */
+/* USER CODE END PV */
 
   /* USER CODE BEGIN 2 */
   /* AP1: Test, ob C++ und printf mit Gleitkommazahlen funktionieren */
   std::string text = "Projektsetup ok";
   printf("%s, float-Test: %.2f\r\n", text.c_str(), 3.14f);
+
+  /* AP2: Test-Events -> LD3 rot und LD1 grün an */
+  event_einreihen(&test_event_red);
+  event_einreihen(&test_event_green);
   /* USER CODE END 2 */
+
+  /* USER CODE BEGIN WHILE */
+  while (1)
+  {
+    /* USER CODE END WHILE */
+
+    /* USER CODE BEGIN 3 */
+    /* AP2: alle 500 ms ein Blink-Event einreihen -> LD1 blinkt mit 1 Hz */
+    if ((uint32_t)(HAL_GetTick() - letzter_blink_ms) >= 500)
+    {
+      letzter_blink_ms += 500;
+      event_einreihen(&test_event_green_blink);
+    }
+
+    events_abarbeiten();   /* alle wartenden Events ausführen */
+  }
+  /* USER CODE END 3 */
 
 /* USER CODE BEGIN 4 */
 /* printf -> USART3 (ST-LINK VCP), wird von _write() in syscalls.c aufgerufen */
