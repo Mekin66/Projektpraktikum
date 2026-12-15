@@ -19,21 +19,18 @@
 #include "events.hpp"
 #include "status_led.hpp"
 #include "lcd.hpp"
+#include "zustandsautomat.hpp"
 /* USER CODE END Includes */
 
-/* USER CODE BEGIN PV */
-uint32_t letzter_wechsel_ms = 0; /* AP4: Zeitpunkt des letzten Anzeigewechsels */
-uint8_t  led_test_schritt   = 0; /* AP4: 0 bereit, 1 Betrieb, 2 Cleanup, 3 Ergebnis */
-/* USER CODE END PV */
-
   /* USER CODE BEGIN 2 */
-  /* AP1: Test, ob C++ und printf mit Gleitkommazahlen funktionieren */
-  std::string text = "Projektsetup ok";
-  printf("%s, float-Test: %.2f\r\n", text.c_str(), 3.14f);
+  printf("\r\nRC-Tester gestartet\r\n");
 
-  led_init();   /* AP4: TIM4-Interrupt für das Blinken starten */
-  lcd_init();   /* AP5: LCD über I2C1 initialisieren */
-  anzeige_senden("Hallo! RC-Tester", "Taster druecken");   /* AP5: Testausgabe */
+  led_init();       /* TIM4-Interrupt für das Blinken starten */
+  lcd_init();       /* LCD über I2C1 initialisieren           */
+  anzeige_senden("Hallo! RC-Tester", "");
+  zustand_init();   /* Start im Zustand Idle                  */
+
+  event_einreihen(&start_event);   /* AP6-Test: einmal Idle -> Betrieb -> Ergebnis -> Idle */
   /* USER CODE END 2 */
 
   /* USER CODE BEGIN WHILE */
@@ -42,21 +39,8 @@ uint8_t  led_test_schritt   = 0; /* AP4: 0 bereit, 1 Betrieb, 2 Cleanup, 3 Ergeb
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    /* AP4: Test der Statusanzeige, alle 3 s die nächste Anzeige */
-    if ((uint32_t)(HAL_GetTick() - letzter_wechsel_ms) >= 3000)
-    {
-      letzter_wechsel_ms += 3000;
-      switch (led_test_schritt)
-      {
-        case 0:  led_bereit();   break;
-        case 1:  led_betrieb();  break;
-        case 2:  led_cleanup();  break;
-        default: led_ergebnis(); break;
-      }
-      led_test_schritt = (uint8_t)((led_test_schritt + 1) % 4);
-    }
-
-    events_abarbeiten();   /* alle wartenden Events ausführen */
+    events_abarbeiten();      /* alle wartenden Events ausführen       */
+    zustand_zeit_pruefen();   /* zeitgesteuerte Übergänge (Cleanup ...) */
   }
   /* USER CODE END 3 */
 

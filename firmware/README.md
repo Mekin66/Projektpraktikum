@@ -27,6 +27,7 @@ C++-Firmware des RC-Bauteiltesters. Eigene Module liegen in `Core/Inc` und `Core
 | `events.hpp/.cpp` | Basisklasse `Event`, Event-Queue, Test-Events, Event-Gerüst | AP2 |
 | `status_led.hpp/.cpp` | Statusanzeige über LD1–LD3, Blinken per TIM4-Interrupt | AP4 |
 | `lcd.hpp/.cpp` | LCD 16×2 über PCF8574 (I²C), `DisplayEvent`, `anzeige_senden()` | AP5 |
+| `zustandsautomat.hpp/.cpp` | Idle, Betrieb, Cleanup, Ergebnis; `StartEvent`, `CancelEvent` | AP6 |
 
 ## Event-Schnittstelle
 

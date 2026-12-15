@@ -62,8 +62,6 @@ void TestEventGreenBlink::handleEvent()
 
 /* ---------------- Gerüst: wird in den jeweiligen APs implementiert ---------------- */
 
-void StartEvent::handleEvent()            { printf("StartEvent\r\n"); }                             /* AP6  */
-void CancelEvent::handleEvent()           { printf("CancelEvent\r\n"); }                            /* AP6  */
 void PWMEvent::handleEvent()              { printf("PWMEvent %d\r\n", ein); }                       /* AP13 */
 void StartMeasureEvent::handleEvent()     { printf("StartMeasureEvent\r\n"); }                      /* AP13 */
 void CalculationEvent::handleEvent()      { printf("CalculationEvent\r\n"); }                       /* AP14 */
