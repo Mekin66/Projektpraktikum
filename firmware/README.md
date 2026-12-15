@@ -17,6 +17,7 @@ C++-Firmware des RC-Bauteiltesters. Eigene Module liegen in `Core/Inc` und `Core
 | USART3 (ST-LINK VCP) | PD8/PD9 | 115200 Baud 8N1 (Standard) | AP1 |
 | LD1 / LD2 / LD3 | PB0 / PB7 / PB14 | GPIO_Output (Standard) | AP4 |
 | TIM4 | – | Clock Source Internal, NVIC: TIM4 global interrupt an (Prescaler/Period setzt `led_init()`) | AP4 |
+| USER_Btn (B1) | PC13 | GPIO_EXTI13, Rising edge, NVIC: EXTI line[15:10] interrupts an | AP3 |
 | I2C1 (LCD) | PB8 SCL / PB9 SDA | Standard Mode 100 kHz, Pins in CubeMX auf PB8/PB9 umstellen | AP5 |
 
 ## Module
@@ -28,6 +29,7 @@ C++-Firmware des RC-Bauteiltesters. Eigene Module liegen in `Core/Inc` und `Core
 | `status_led.hpp/.cpp` | Statusanzeige über LD1–LD3, Blinken per TIM4-Interrupt | AP4 |
 | `lcd.hpp/.cpp` | LCD 16×2 über PCF8574 (I²C), `DisplayEvent`, `anzeige_senden()` | AP5 |
 | `zustandsautomat.hpp/.cpp` | Idle, Betrieb, Cleanup, Ergebnis; `StartEvent`, `CancelEvent` | AP6 |
+| `taster.hpp/.cpp` | Taster per EXTI: `StartEvent` bzw. `CancelEvent` je nach Zustand | AP3 |
 
 ## Event-Schnittstelle
 

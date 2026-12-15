@@ -20,6 +20,7 @@
 #include "status_led.hpp"
 #include "lcd.hpp"
 #include "zustandsautomat.hpp"
+#include "taster.hpp"
 /* USER CODE END Includes */
 
   /* USER CODE BEGIN 2 */
@@ -29,8 +30,6 @@
   lcd_init();       /* LCD über I2C1 initialisieren           */
   anzeige_senden("Hallo! RC-Tester", "");
   zustand_init();   /* Start im Zustand Idle                  */
-
-  event_einreihen(&start_event);   /* AP6-Test: einmal Idle -> Betrieb -> Ergebnis -> Idle */
   /* USER CODE END 2 */
 
   /* USER CODE BEGIN WHILE */
@@ -51,6 +50,15 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   if (htim->Instance == TIM4)
   {
     led_blink_tick();   /* AP4: 4 Hz -> LD1 blinkt mit 2 Hz */
+  }
+}
+
+/* Taster-Interrupt (EXTI13): Event einreihen, mehr nicht -> ISR bleibt kurz */
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+  if (GPIO_Pin == USER_Btn_Pin)
+  {
+    taster_interrupt();
   }
 }
 
