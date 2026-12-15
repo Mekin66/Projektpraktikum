@@ -15,7 +15,7 @@
 
 #define CLEANUP_DAUER_MS    2000
 #define FEHLER_DAUER_MS     5000   /* Fehlermeldung länger stehen lassen */
-#define ERGEBNIS_DAUER_MS  10000
+#define ERGEBNIS_DAUER_MS  15000   /* AP12: lange genug zum Ablesen */
 
 enum class Zustand : uint8_t
 {
@@ -28,7 +28,7 @@ enum class Zustand : uint8_t
 void    zustand_init();
 Zustand zustand_aktuell();          /* darf auch aus ISR gelesen werden */
 void    zustand_zeit_pruefen();     /* zyklisch in der Hauptschleife    */
-void    zustand_ergebnis(const char *zeile1, const char *zeile2);   /* Betrieb -> Ergebnis */
+void    zustand_ergebnis(float t_s, float abweichung_prozent);     /* Betrieb -> Ergebnis */
 void    zustand_fehler(const char *zeile1, const char *zeile2);     /* Betrieb -> Cleanup  */
 
 #endif /* ZUSTANDSAUTOMAT_HPP */

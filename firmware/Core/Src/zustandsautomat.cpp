@@ -5,7 +5,7 @@
 #include "zustandsautomat.hpp"
 #include "events.hpp"
 #include "status_led.hpp"
-#include "lcd.hpp"
+#include "anzeige.hpp"
 #include "messung.hpp"
 #include "main.h"
 #include <cstdio>
@@ -24,13 +24,12 @@ static void zustand_wechseln(Zustand neu)
   {
     case Zustand::IDLE:
       led_bereit();
-      anzeige_senden("Bereit", "Taster: Start");
+      anzeige_idle();
       break;
 
     case Zustand::BETRIEB:
       led_betrieb();
-      anzeige_senden("Messung laeuft", "Taster: Abbruch");
-      messung_starten();
+      messung_starten();   /* Anzeige "Messe Lauf x/5" kommt von der Messung */
       break;
 
     case Zustand::CLEANUP:
@@ -80,12 +79,12 @@ void zustand_zeit_pruefen()
   }
 }
 
-void zustand_ergebnis(const char *zeile1, const char *zeile2)
+void zustand_ergebnis(float t_s, float abweichung_prozent)
 {
   if (zustand == Zustand::BETRIEB)
   {
     zustand_wechseln(Zustand::ERGEBNIS);
-    anzeige_senden(zeile1, zeile2);
+    anzeige_ergebnis(t_s, abweichung_prozent);
   }
 }
 
@@ -96,7 +95,7 @@ void zustand_fehler(const char *zeile1, const char *zeile2)
     printf("Fehler: %s %s\r\n", zeile1, zeile2);
     cleanup_dauer_ms = FEHLER_DAUER_MS;
     zustand_wechseln(Zustand::CLEANUP);
-    anzeige_senden(zeile1, zeile2);
+    anzeige_fehler(zeile1, zeile2);
   }
 }
 
@@ -123,6 +122,6 @@ void CancelEvent::handleEvent()
   {
     cleanup_dauer_ms = CLEANUP_DAUER_MS;
     zustand_wechseln(Zustand::CLEANUP);
-    anzeige_senden("Abbruch", "Bitte warten");
+    anzeige_abbruch();
   }
 }

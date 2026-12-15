@@ -178,12 +178,5 @@ void FinalCalculationEvent::handleEvent()
   printf("Ergebnis: T = %.4f ms aus %u/%u Werten, Theorie %.4f ms, Abweichung %+.1f %%\r\n",
          (double)(t * 1000.0f), (unsigned)gueltig, (unsigned)anzahl_werte,
          (double)(T_THEORIE_S * 1000.0f), (double)abweichung);
-
-  char zeit[12];
-  char zeile1[17];
-  char zeile2[17];
-  zeit_formatieren(zeit, sizeof(zeit), t);
-  snprintf(zeile1, sizeof(zeile1), "T = %s", zeit);
-  snprintf(zeile2, sizeof(zeile2), "Abw. %+.1f %%", (double)abweichung);
-  zustand_ergebnis(zeile1, zeile2);
+  zustand_ergebnis(t, abweichung);
 }

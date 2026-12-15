@@ -36,6 +36,7 @@ C++-Firmware des RC-Bauteiltesters. Eigene Module liegen in `Core/Inc` und `Core
 | `takt.hpp` | Timertakt zur Laufzeit, Timer unabhängig vom Systemtakt | AP4 |
 | `messung.hpp/.cpp` | Sprung ausgeben, Abtastung TIM2 + ADC, Messreihe mit Zeitstempel, automatische Messbereiche, `PWMEvent`, `StartMeasureEvent` | AP13 |
 | `berechnung.hpp/.cpp` | T nach 3T-Kriterium (95 %), Ausreißer über Median, Mittelwert, Vergleich mit R·C; `CalculationEvent`, `FinalCalculationEvent` | AP14 |
+| `anzeige.hpp/.cpp` | alle LCD-Texte der Nutzerführung (Start, Bereit, Lauf x/5, Abbruch, Ergebnis, Fehler) | AP12 |
 
 ## Schaltung (AP11)
 

@@ -6,6 +6,7 @@
 #include "events.hpp"
 #include "zustandsautomat.hpp"
 #include "takt.hpp"
+#include "anzeige.hpp"
 #include "main.h"
 #include <cstdio>
 
@@ -152,6 +153,7 @@ void StartMeasureEvent::handleEvent()
   phase           = Phase::ENTLADEN;
   HAL_TIM_Base_Start(&htim2);   /* ab jetzt tastet der ADC mit 1 / periode ab */
 
+  anzeige_betrieb((uint8_t)(durchlauf + 1), MESS_DURCHLAEUFE);
   printf("Durchlauf %u/%u, Abtastperiode %lu us\r\n",
          (unsigned)(durchlauf + 1), (unsigned)MESS_DURCHLAEUFE, (unsigned long)periode);
 }

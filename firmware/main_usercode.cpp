@@ -22,6 +22,7 @@
 #include "zustandsautomat.hpp"
 #include "taster.hpp"
 #include "messung.hpp"
+#include "anzeige.hpp"
 /* USER CODE END Includes */
 
   /* USER CODE BEGIN 2 */
@@ -30,7 +31,9 @@
   led_init();       /* TIM4-Interrupt für das Blinken starten */
   lcd_init();       /* LCD über I2C1 initialisieren           */
   messung_init();   /* RC-Ausgang aus, TIM2 auf 1 MHz         */
-  anzeige_senden("Hallo! RC-Tester", "");
+  anzeige_start();  /* AP12: Begrüßung kurz stehen lassen    */
+  events_abarbeiten();
+  HAL_Delay(START_ANZEIGE_MS);
   zustand_init();   /* Start im Zustand Idle                  */
   /* USER CODE END 2 */
 
